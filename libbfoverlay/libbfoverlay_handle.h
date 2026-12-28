@@ -99,7 +99,7 @@ struct libbfoverlay_internal_handle
 	 */
 	int access_flags;
 
-	/* Value to indicate if abort was signalled
+	/* Value to indicate if abort was signaled
 	 */
 	int abort;
 

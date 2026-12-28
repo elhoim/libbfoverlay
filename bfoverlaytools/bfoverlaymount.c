@@ -117,7 +117,7 @@ int main( int argc, char * const argv[] )
 	bfoverlaytools_option_t options[ ] = {
 		{ 'h', NULL, "shows this help" },
 		{ 'S', "suffix", "suffix of virtual file" },
-		{ 'T', "file", "track IO traces in a seperate file" },
+		{ 'T', "file", "track IO traces in a separate file" },
 		{ 'v', NULL, "verbose output to stderr, while bfoverlaymount will remain running in the foreground" },
 		{ 'V', NULL, "print version" },
 #if defined( HAVE_LIBFUSE ) || defined( HAVE_LIBFUSE3 ) || defined( HAVE_LIBOSXFUSE )
