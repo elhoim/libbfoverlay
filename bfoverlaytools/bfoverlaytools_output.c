@@ -26,10 +26,10 @@
 
 #include "bfoverlaytools_i18n.h"
 #include "bfoverlaytools_libbfio.h"
+#include "bfoverlaytools_libbfoverlay.h"
 #include "bfoverlaytools_libcerror.h"
 #include "bfoverlaytools_libclocale.h"
 #include "bfoverlaytools_libcnotify.h"
-#include "bfoverlaytools_libbfoverlay.h"
 #include "bfoverlaytools_libuna.h"
 #include "bfoverlaytools_output.h"
 
@@ -130,10 +130,10 @@ void bfoverlaytools_output_version_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s\n\n",
-         program,
+	 program,
 	 LIBBFOVERLAY_VERSION_STRING );
 }
 
@@ -151,10 +151,10 @@ void bfoverlaytools_output_version_detailed_fprint(
 	{
 		return;
 	}
-        fprintf(
+	fprintf(
 	 stream,
 	 "%s %s (libbfoverlay %s",
-         program,
+	 program,
 	 LIBBFOVERLAY_VERSION_STRING,
 	 LIBBFOVERLAY_VERSION_STRING );
 
@@ -168,7 +168,7 @@ void bfoverlaytools_output_version_detailed_fprint(
 	 ", libbfio %s",
 	 LIBBFIO_VERSION_STRING );
 
-        fprintf(
+	fprintf(
 	 stream,
 	 ")\n\n" );
 }

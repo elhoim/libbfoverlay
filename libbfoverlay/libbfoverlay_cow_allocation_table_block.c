@@ -117,7 +117,12 @@ int libbfoverlay_cow_allocation_table_block_initialize(
 		 "%s: unable to clear COW allocation table block.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *cow_allocation_table_block );
+
+		*cow_allocation_table_block = NULL;
+
+		return( -1 );
 	}
 	( *cow_allocation_table_block )->number_of_entries = (int) number_of_entries;
 
@@ -220,12 +225,12 @@ int libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
 	file_offset += entry_index * sizeof( bfoverlay_cow_allocation_table_block_entry_t );
 
 	read_count = libbfio_pool_read_buffer_at_offset(
-	             file_io_pool,
-	             file_io_pool_entry,
-	             cow_allocation_table_block_entry_data,
-	             sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
-	             file_offset,
-	             error );
+	              file_io_pool,
+	              file_io_pool_entry,
+	              cow_allocation_table_block_entry_data,
+	              sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
+	              file_offset,
+	              error );
 
 	if( read_count != (ssize_t) sizeof( bfoverlay_cow_allocation_table_block_entry_t ) )
 	{
@@ -337,12 +342,12 @@ int libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
 		}
 #endif
 		write_count = libbfio_pool_write_buffer_at_offset(
-		              file_io_pool,
-		              file_io_pool_entry,
-		              cow_allocation_table_block_header_data,
-		              sizeof( bfoverlay_cow_allocation_table_block_header_t ),
-		              file_offset,
-		              error );
+		               file_io_pool,
+		               file_io_pool_entry,
+		               cow_allocation_table_block_header_data,
+		               sizeof( bfoverlay_cow_allocation_table_block_header_t ),
+		               file_offset,
+		               error );
 
 		if( write_count != (ssize_t) sizeof( bfoverlay_cow_allocation_table_block_header_t ) )
 		{
@@ -366,12 +371,12 @@ int libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
 	 block_number );
 
 	write_count = libbfio_pool_write_buffer_at_offset(
-	              file_io_pool,
-	              file_io_pool_entry,
-	              cow_allocation_table_block_entry_data,
-	              sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
-	              file_offset,
-	              error );
+	               file_io_pool,
+	               file_io_pool_entry,
+	               cow_allocation_table_block_entry_data,
+	               sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
+	               file_offset,
+	               error );
 
 	if( write_count != (ssize_t) sizeof( bfoverlay_cow_allocation_table_block_entry_t ) )
 	{

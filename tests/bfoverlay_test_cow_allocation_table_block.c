@@ -30,13 +30,14 @@
 
 #include "bfoverlay_test_functions.h"
 #include "bfoverlay_test_libbfio.h"
-#include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_libbfoverlay.h"
+#include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_macros.h"
 #include "bfoverlay_test_memory.h"
 #include "bfoverlay_test_unused.h"
 
 #include "../libbfoverlay/libbfoverlay_cow_allocation_table_block.h"
+#include "../libbfoverlay/libbfoverlay_definitions.h"
 
 uint8_t bfoverlay_test_cow_allocation_table_block_data1[ 64 ] = {
 	0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
@@ -284,6 +285,557 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libbfoverlay_cow_allocation_table_block_get_block_number_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_cow_allocation_table_block_get_block_number_by_index(
+     void )
+{
+	libbfio_pool_t *file_io_pool                                          = NULL;
+	libbfoverlay_cow_allocation_table_block_t *cow_allocation_table_block = NULL;
+	libcerror_error_t *error                                              = NULL;
+	uint64_t block_number                                                 = 0;
+	int result                                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libbfoverlay_cow_allocation_table_block_initialize(
+	          &cow_allocation_table_block,
+	          64,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "cow_allocation_table_block",
+	 cow_allocation_table_block );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = bfoverlay_test_open_file_io_pool(
+	          &file_io_pool,
+	          bfoverlay_test_cow_allocation_table_block_data1,
+	          64,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_pool",
+	 file_io_pool );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          0,
+	          0x0102030405060708ULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          0,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "block_number",
+	 block_number,
+	 (uint64_t) 0x0102030405060708ULL );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          NULL,
+	          file_io_pool,
+	          0,
+	          0,
+	          0,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          -1,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          2,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          0,
+	          NULL,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          NULL,
+	          0,
+	          0,
+	          0,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          1,
+	          0,
+	          0,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = bfoverlay_test_close_file_io_pool(
+	          &file_io_pool,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_cow_allocation_table_block_free(
+	          &cow_allocation_table_block,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "cow_allocation_table_block",
+	 cow_allocation_table_block );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( cow_allocation_table_block != NULL )
+	{
+		libbfoverlay_cow_allocation_table_block_free(
+		 &cow_allocation_table_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libbfoverlay_cow_allocation_table_block_set_block_number_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_cow_allocation_table_block_set_block_number_by_index(
+     void )
+{
+	libbfio_pool_t *file_io_pool                                          = NULL;
+	libbfoverlay_cow_allocation_table_block_t *cow_allocation_table_block = NULL;
+	libcerror_error_t *error                                              = NULL;
+	uint64_t block_number                                                 = 0;
+	uint32_t format_version                                               = 0;
+	int result                                                            = 0;
+
+	/* Initialize test
+	 */
+	result = libbfoverlay_cow_allocation_table_block_initialize(
+	          &cow_allocation_table_block,
+	          64,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "cow_allocation_table_block",
+	 cow_allocation_table_block );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = bfoverlay_test_open_file_io_pool(
+	          &file_io_pool,
+	          bfoverlay_test_cow_allocation_table_block_data1,
+	          64,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_pool",
+	 file_io_pool );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular case where the block header is written
+	 */
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          1,
+	          0x0807060504030201ULL,
+	          1,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT8(
+	 "bfoverlay_test_cow_allocation_table_block_data1[ 0 ]",
+	 (int8_t) bfoverlay_test_cow_allocation_table_block_data1[ 0 ],
+	 (int8_t) '#' );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT8(
+	 "bfoverlay_test_cow_allocation_table_block_data1[ 11 ]",
+	 (int8_t) bfoverlay_test_cow_allocation_table_block_data1[ 11 ],
+	 (int8_t) 'B' );
+
+	byte_stream_copy_to_uint32_big_endian(
+	 &( bfoverlay_test_cow_allocation_table_block_data1[ 12 ] ),
+	 format_version );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT32(
+	 "format_version",
+	 format_version,
+	 LIBBFOVERLAY_COW_FILE_FORMAT_VERSION );
+
+	/* Test regular case where the block number is written and retrieved
+	 */
+	result = libbfoverlay_cow_allocation_table_block_get_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          1,
+	          &block_number,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "block_number",
+	 block_number,
+	 (uint64_t) 0x0807060504030201ULL );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases
+	 */
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          NULL,
+	          file_io_pool,
+	          0,
+	          0,
+	          0,
+	          0x0102030405060708ULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          -1,
+	          0x0102030405060708ULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          0,
+	          0,
+	          2,
+	          0x0102030405060708ULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          cow_allocation_table_block,
+	          NULL,
+	          0,
+	          0,
+	          0,
+	          0x0102030405060708ULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_cow_allocation_table_block_set_block_number_by_index(
+	          cow_allocation_table_block,
+	          file_io_pool,
+	          1,
+	          0,
+	          0,
+	          0x0102030405060708ULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = bfoverlay_test_close_file_io_pool(
+	          &file_io_pool,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_cow_allocation_table_block_free(
+	          &cow_allocation_table_block,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "cow_allocation_table_block",
+	 cow_allocation_table_block );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( cow_allocation_table_block != NULL )
+	{
+		libbfoverlay_cow_allocation_table_block_free(
+		 &cow_allocation_table_block,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
 /* The main program
@@ -311,9 +863,13 @@ int main(
 	 "libbfoverlay_cow_allocation_table_block_free",
 	 bfoverlay_test_cow_allocation_table_block_free );
 
-	/* TODO add tests for libbfoverlay_cow_allocation_table_block_get_block_number_by_index */
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_cow_allocation_table_block_get_block_number_by_index",
+	 bfoverlay_test_cow_allocation_table_block_get_block_number_by_index );
 
-	/* TODO add tests for libbfoverlay_cow_allocation_table_block_set_block_number_by_index */
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_cow_allocation_table_block_set_block_number_by_index",
+	 bfoverlay_test_cow_allocation_table_block_set_block_number_by_index );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
@@ -324,6 +880,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
+#endif
 }
 

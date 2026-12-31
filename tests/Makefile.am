@@ -35,6 +35,10 @@ check_PROGRAMS = \
 	bfoverlay_test_notify \
 	bfoverlay_test_range \
 	bfoverlay_test_support \
+	bfoverlay_test_tools_getopt \
+	bfoverlay_test_tools_mount_file_entry \
+	bfoverlay_test_tools_mount_file_system \
+	bfoverlay_test_tools_mount_handle \
 	bfoverlay_test_tools_output \
 	bfoverlay_test_tools_signal
 
@@ -176,6 +180,7 @@ bfoverlay_test_layer_LDADD = \
 	@LIBCERROR_LIBADD@
 
 bfoverlay_test_notify_SOURCES = \
+	bfoverlay_test_function_hooks.c bfoverlay_test_function_hooks.h \
 	bfoverlay_test_libbfoverlay.h \
 	bfoverlay_test_libcerror.h \
 	bfoverlay_test_macros.h \
@@ -188,6 +193,7 @@ bfoverlay_test_notify_LDADD = \
 
 bfoverlay_test_range_SOURCES = \
 	bfoverlay_test_libbfoverlay.h \
+	bfoverlay_test_libcdata.h \
 	bfoverlay_test_libcerror.h \
 	bfoverlay_test_macros.h \
 	bfoverlay_test_memory.c bfoverlay_test_memory.h \
@@ -209,6 +215,68 @@ bfoverlay_test_support_LDADD = \
 	../libbfoverlay/libbfoverlay.la \
 	@LIBCERROR_LIBADD@
 
+bfoverlay_test_tools_getopt_SOURCES = \
+	../bfoverlaytools/bfoverlaytools_getopt.c ../bfoverlaytools/bfoverlaytools_getopt.h \
+	bfoverlay_test_macros.h \
+	bfoverlay_test_tools_getopt.c \
+	bfoverlay_test_unused.h
+
+bfoverlay_test_tools_getopt_LDADD = \
+	@LIBCNOTIFY_LIBADD@ \
+	../libbfoverlay/libbfoverlay.la \
+	@LIBCERROR_LIBADD@
+
+bfoverlay_test_tools_mount_file_entry_SOURCES = \
+	../bfoverlaytools/mount_file_entry.c ../bfoverlaytools/mount_file_entry.h \
+	../bfoverlaytools/mount_file_system.c ../bfoverlaytools/mount_file_system.h \
+	bfoverlay_test_libbfoverlay.h \
+	bfoverlay_test_libcerror.h \
+	bfoverlay_test_macros.h \
+	bfoverlay_test_memory.c bfoverlay_test_memory.h \
+	bfoverlay_test_tools_mount_file_entry.c \
+	bfoverlay_test_unused.h
+
+bfoverlay_test_tools_mount_file_entry_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libbfoverlay/libbfoverlay.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
+bfoverlay_test_tools_mount_file_system_SOURCES = \
+	../bfoverlaytools/mount_file_system.c ../bfoverlaytools/mount_file_system.h \
+	bfoverlay_test_function_hooks.c bfoverlay_test_function_hooks.h \
+	bfoverlay_test_libbfoverlay.h \
+	bfoverlay_test_libcerror.h \
+	bfoverlay_test_macros.h \
+	bfoverlay_test_memory.c bfoverlay_test_memory.h \
+	bfoverlay_test_tools_mount_file_system.c \
+	bfoverlay_test_unused.h
+
+bfoverlay_test_tools_mount_file_system_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libbfoverlay/libbfoverlay.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
+bfoverlay_test_tools_mount_handle_SOURCES = \
+	../bfoverlaytools/mount_file_entry.c ../bfoverlaytools/mount_file_entry.h \
+	../bfoverlaytools/mount_file_system.c ../bfoverlaytools/mount_file_system.h \
+	../bfoverlaytools/mount_handle.c ../bfoverlaytools/mount_handle.h \
+	bfoverlay_test_libcerror.h \
+	bfoverlay_test_macros.h \
+	bfoverlay_test_memory.c bfoverlay_test_memory.h \
+	bfoverlay_test_tools_mount_handle.c \
+	bfoverlay_test_unused.h
+
+bfoverlay_test_tools_mount_handle_LDADD = \
+	@LIBCDATA_LIBADD@ \
+	../libbfoverlay/libbfoverlay.la \
+	@LIBCTHREADS_LIBADD@ \
+	@LIBCERROR_LIBADD@ \
+	@PTHREAD_LIBADD@
+
 bfoverlay_test_tools_output_SOURCES = \
 	../bfoverlaytools/bfoverlaytools_output.c ../bfoverlaytools/bfoverlaytools_output.h \
 	bfoverlay_test_libcerror.h \
@@ -223,6 +291,7 @@ bfoverlay_test_tools_output_LDADD = \
 
 bfoverlay_test_tools_signal_SOURCES = \
 	../bfoverlaytools/bfoverlaytools_signal.c ../bfoverlaytools/bfoverlaytools_signal.h \
+	bfoverlay_test_function_hooks.c bfoverlay_test_function_hooks.h \
 	bfoverlay_test_libcerror.h \
 	bfoverlay_test_macros.h \
 	bfoverlay_test_tools_signal.c \

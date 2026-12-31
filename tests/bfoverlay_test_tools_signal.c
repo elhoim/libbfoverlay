@@ -27,6 +27,7 @@
 #include <stdlib.h>
 #endif
 
+#include "bfoverlay_test_function_hooks.h"
 #include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_macros.h"
 #include "bfoverlay_test_unused.h"
@@ -75,7 +76,8 @@ on_error:
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for bfoverlaytools_signal_initialize_memory_debug */
+	/* TODO add tests for bfoverlaytools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -123,6 +125,35 @@ int bfoverlay_test_tools_signal_attach(
 	libcerror_error_free(
 	 &error );
 
+#if !defined( WINAPI ) && defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	bfoverlay_test_signal_attempts_before_fail = 0;
+
+	result = bfoverlaytools_signal_attach(
+	          bfoverlay_test_tools_signal_handler_function,
+	          &error );
+
+	if( bfoverlay_test_signal_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* !defined( WINAPI ) && defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -157,6 +188,47 @@ int bfoverlay_test_tools_signal_detach(
 	 "error",
 	 error );
 
+#if !defined( WINAPI ) && defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+	/* Test error cases with the signal function failing
+	 */
+	bfoverlay_test_signal_attempts_before_fail = 0;
+
+	result = bfoverlaytools_signal_detach(
+	          &error );
+
+	if( bfoverlay_test_signal_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_signal_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+	/* Restore the default signal handler
+	 */
+	result = bfoverlaytools_signal_detach(
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* !defined( WINAPI ) && defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
+
 	return( 1 );
 
 on_error:
@@ -187,11 +259,12 @@ int main(
 
 	BFOVERLAY_TEST_RUN(
 	 "bfoverlaytools_signal_handler",
-	 bfoverlay_test_tools_signal_handler )
+	 bfoverlay_test_tools_signal_handler );
 
 #if defined( _MSC_VER )
 
-	/* TODO add tests for bfoverlaytools_signal_initialize_memory_debug */
+	/* TODO add tests for bfoverlaytools_signal_initialize_memory_debug
+	 */
 
 #endif /* defined( _MSC_VER ) */
 
@@ -199,15 +272,14 @@ int main(
 
 	BFOVERLAY_TEST_RUN(
 	 "bfoverlaytools_signal_attach",
-	 bfoverlay_test_tools_signal_attach )
+	 bfoverlay_test_tools_signal_attach );
 
 	BFOVERLAY_TEST_RUN(
 	 "bfoverlaytools_signal_detach",
-	 bfoverlay_test_tools_signal_detach )
+	 bfoverlay_test_tools_signal_detach );
 
 	return( EXIT_SUCCESS );
 
 on_error:
 	return( EXIT_FAILURE );
 }
-

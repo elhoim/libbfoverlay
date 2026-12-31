@@ -114,7 +114,7 @@ int main( int argc, char * const argv[] )
 	const char *description = \
 		"Use bfoverlaymount to mount basic file overlays.";
 
-	bfoverlaytools_option_t options[ ] = {
+	bfoverlaytools_option_t options[] = {
 		{ 'h', NULL, "shows this help" },
 		{ 'S', "suffix", "suffix of virtual file" },
 		{ 'T', "file", "track IO traces in a separate file" },
@@ -124,7 +124,7 @@ int main( int argc, char * const argv[] )
 		{ 'X', "extended_options", "extended options to pass to sub system" },
 #endif
 		{ 0, "descriptor_file", "basic file overlay descriptor file" },
-		{ 0, "mount_point", "the directory to serve as mount point" },
+		{ 0, "mount_point", "the directory to serve as mount point" }
 	};
 	system_character_t options_string[ 32 ];
 
@@ -165,7 +165,7 @@ int main( int argc, char * const argv[] )
 #elif defined( HAVE_LIBDOKAN )
 	DOKAN_OPERATIONS bfoverlaymount_dokan_operations;
 	DOKAN_OPTIONS bfoverlaymount_dokan_options;
-#endif
+#endif /* defined( HAVE_LIBFUSE ) || defined( HAVE_LIBFUSE3 ) || defined( HAVE_LIBOSXFUSE ) */
 
 #if defined( __MINGW32__ ) && defined( HAVE_MINGW_BINMODE )
 	_setmode( _fileno( stdout ), _O_BINARY );
@@ -396,7 +396,8 @@ int main( int argc, char * const argv[] )
 	if( option_extended_options != NULL )
 	{
 #if defined( HAVE_LIBFUSE3 )
-		// fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		/* fuse_opt_add_arg: Assertion `!args->argv || args->allocated' failed.
+		 */
 		bfoverlaymount_fuse_arguments.argc = 0;
 		bfoverlaymount_fuse_arguments.argv = NULL;
 #endif

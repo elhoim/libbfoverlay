@@ -22,8 +22,8 @@
 #if !defined( _LIBBFOVERLAY_H )
 #define _LIBBFOVERLAY_H
 
-#include <libbfoverlay/definitions.h>
 #include <libbfoverlay/codepage.h>
+#include <libbfoverlay/definitions.h>
 #include <libbfoverlay/error.h>
 #include <libbfoverlay/extern.h>
 #include <libbfoverlay/features.h>

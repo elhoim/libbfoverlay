@@ -589,12 +589,12 @@ int libbfoverlay_cow_file_allocate_block_for_offset(
 	safe_file_offset = cow_file->l1_allocation_table_offset + ( entry_index * sizeof( bfoverlay_cow_allocation_table_block_entry_t ) );
 
 	read_count = libbfio_pool_read_buffer_at_offset(
-	             file_io_pool,
-	             file_io_pool_entry,
-	             cow_allocation_table_entry_data,
-	             sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
-	             safe_file_offset,
-	             error );
+	              file_io_pool,
+	              file_io_pool_entry,
+	              cow_allocation_table_entry_data,
+	              sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
+	              safe_file_offset,
+	              error );
 
 	if( read_count != (ssize_t) sizeof( bfoverlay_cow_allocation_table_block_entry_t ) )
 	{
@@ -939,12 +939,12 @@ int libbfoverlay_cow_file_get_block_at_offset(
 	}
 #endif
 	read_count = libbfio_pool_read_buffer_at_offset(
-	             file_io_pool,
-	             file_io_pool_entry,
-	             cow_allocation_table_entry_data,
-	             sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
-	             safe_file_offset,
-	             error );
+	              file_io_pool,
+	              file_io_pool_entry,
+	              cow_allocation_table_entry_data,
+	              sizeof( bfoverlay_cow_allocation_table_block_entry_t ),
+	              safe_file_offset,
+	              error );
 
 	if( read_count != (ssize_t) sizeof( bfoverlay_cow_allocation_table_block_entry_t ) )
 	{

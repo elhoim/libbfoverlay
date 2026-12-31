@@ -68,14 +68,6 @@ int libbfoverlay_range_free(
      libbfoverlay_range_t **range,
      libcerror_error_t **error );
 
-int libbfoverlay_range_set(
-     libbfoverlay_range_t *range,
-     int data_file_index,
-     off64_t offset,
-     size64_t size,
-     uint32_t flags,
-     libcerror_error_t **error );
-
 int libbfoverlay_range_compare(
      libbfoverlay_range_t *first_range,
      libbfoverlay_range_t *second_range,

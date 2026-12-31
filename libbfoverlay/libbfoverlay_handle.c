@@ -297,12 +297,12 @@ int libbfoverlay_handle_open(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -316,12 +316,12 @@ int libbfoverlay_handle_open(
 	     string_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -456,12 +456,12 @@ int libbfoverlay_handle_open_wide(
 	     1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set track offsets read in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set track offsets read in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -475,12 +475,12 @@ int libbfoverlay_handle_open_wide(
 	     string_length + 1,
 	     error ) != 1 )
 	{
-                libcerror_error_set(
-                 error,
-                 LIBCERROR_ERROR_DOMAIN_RUNTIME,
-                 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
-                 "%s: unable to set filename in file IO handle.",
-                 function );
+		libcerror_error_set(
+		 error,
+		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		 LIBCERROR_RUNTIME_ERROR_SET_FAILED,
+		 "%s: unable to set filename in file IO handle.",
+		 function );
 
 		goto on_error;
 	}
@@ -703,7 +703,7 @@ on_error:
 	{
 		libbfio_handle_close(
 		 file_io_handle,
-		 error );
+		 NULL );
 	}
 	return( -1 );
 }
@@ -843,6 +843,7 @@ int libbfoverlay_internal_handle_open_data_files(
 #else
 #error Unsupported size of wchar_t
 #endif /* SIZEOF_WCHAR_T */
+
 			if( result != 1 )
 			{
 				libcerror_error_set(
@@ -897,6 +898,7 @@ int libbfoverlay_internal_handle_open_data_files(
 #else
 #error Unsupported size of wchar_t
 #endif /* SIZEOF_WCHAR_T */
+
 			if( result != 1 )
 			{
 				libcerror_error_set(
@@ -1421,8 +1423,9 @@ int libbfoverlay_handle_open_data_files_file_io_pool(
 	}
 #endif
 
-/* TODO iterate layers for data files */
-/* TODO check if file_offset - size range falls within data file */
+	/* TODO iterate layers for data files
+	 * TODO check if file_offset - size range falls within data file
+	 */
 	result = -1;
 
 #if defined( HAVE_MULTI_THREAD_SUPPORT ) && !defined( HAVE_LOCAL_LIBBFOVERLAY )
@@ -2086,7 +2089,8 @@ int libbfoverlay_internal_handle_get_range_at_offset(
 
 		return( -1 );
 	}
-/* TODO preserve current range and index */
+	/* TODO preserve current range and index
+	 */
 	if( libcdata_array_get_number_of_entries(
 	     internal_handle->ranges_array,
 	     &number_of_ranges,
@@ -2330,11 +2334,11 @@ ssize_t libbfoverlay_internal_handle_read_buffer(
 			if( range == NULL )
 			{
 				if( libbfoverlay_internal_handle_get_range_at_offset(
-			             internal_handle,
-			             internal_handle->current_offset,
-			             &range_index,
-			             &range,
-			             error ) != 1 )
+				     internal_handle,
+				     internal_handle->current_offset,
+				     &range_index,
+				     &range,
+				     error ) != 1 )
 				{
 					libcerror_error_set(
 					 error,
@@ -2350,7 +2354,8 @@ ssize_t libbfoverlay_internal_handle_read_buffer(
 			}
 			else
 			{
-/* TODO preserve current range and index ? */
+				/* TODO preserve current range and index ?
+				 */
 				range_index++;
 
 				if( libcdata_array_get_entry_by_index(
@@ -2510,10 +2515,10 @@ ssize_t libbfoverlay_handle_read_buffer(
 	}
 #endif
 	read_count = libbfoverlay_internal_handle_read_buffer(
-		      internal_handle,
-		      buffer,
-		      buffer_size,
-		      error );
+	              internal_handle,
+	              buffer,
+	              buffer_size,
+	              error );
 
 	if( read_count == -1 )
 	{
@@ -2615,10 +2620,10 @@ ssize_t libbfoverlay_handle_read_buffer_at_offset(
 	else
 	{
 		read_count = libbfoverlay_internal_handle_read_buffer(
-			      internal_handle,
-			      buffer,
-			      buffer_size,
-			      error );
+		              internal_handle,
+		              buffer,
+		              buffer_size,
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -2785,10 +2790,10 @@ ssize_t libbfoverlay_internal_handle_write_buffer(
 			return( -1 );
 		}
 		read_count = libbfoverlay_internal_handle_read_buffer(
-			      internal_handle,
+		              internal_handle,
 		              internal_handle->cow_block_data,
 		              internal_handle->cow_file->block_size,
-			      error );
+		              error );
 
 		if( read_count == -1 )
 		{
@@ -3095,10 +3100,10 @@ ssize_t libbfoverlay_handle_write_buffer_at_offset(
 	else
 	{
 		write_count = libbfoverlay_internal_handle_write_buffer(
-			       internal_handle,
-			       buffer,
-			       buffer_size,
-			       error );
+		               internal_handle,
+		               buffer,
+		               buffer_size,
+		               error );
 
 		if( write_count == -1 )
 		{
@@ -3498,7 +3503,7 @@ int libbfoverlay_handle_get_size(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
 		 LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE,
-		 "%s: invalid size",
+		 "%s: invalid size.",
 		 function );
 
 		return( -1 );

@@ -1095,7 +1095,7 @@ int mount_file_system_get_path_from_handle_index(
 
 		return( -1 );
 	}
-        required_path_size = file_system->path_prefix_size;
+	required_path_size = file_system->path_prefix_size;
 
 	handle_number = handle_index + 1;
 
@@ -1380,8 +1380,8 @@ int mount_file_system_print_data(
 				if( in_group == 0 )
 				{
 					print_count = fprintf(
-						       stream,
-						       "...\n" );
+					               stream,
+					               "...\n" );
 
 					if( print_count <= -1 )
 					{
@@ -1400,9 +1400,9 @@ int mount_file_system_print_data(
 		if( data_offset % 16 == 0 )
 		{
 			print_count = fprintf(
-				       stream,
-				       "%.8" PRIzx ": ",
-				       data_offset );
+			               stream,
+			               "%.8" PRIzx ": ",
+			               data_offset );
 
 			if( print_count <= -1 )
 			{
@@ -1423,8 +1423,8 @@ int mount_file_system_print_data(
 		total_print_count += print_count;
 
 		print_count = fprintf(
-			       stream,
-			       "  " );
+		               stream,
+		               "  " );
 
 		if( print_count <= -1 )
 		{
@@ -1445,7 +1445,7 @@ int mount_file_system_print_data(
 		total_print_count += print_count;
 
 		print_count = fprintf(
-			       stream,
+		               stream,
 		               "\n" );
 
 		if( print_count <= -1 )
@@ -1457,8 +1457,8 @@ int mount_file_system_print_data(
 		data_offset += 16;
 	}
 	print_count = fprintf(
-		       stream,
-		       "\n" );
+	               stream,
+	               "\n" );
 
 	if( print_count <= -1 )
 	{

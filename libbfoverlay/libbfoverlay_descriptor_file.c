@@ -182,7 +182,7 @@ int libbfoverlay_descriptor_file_read_data(
 	libfvalue_split_utf8_string_t *values = NULL;
 	uint8_t *line_string                  = NULL;
 	uint8_t *value_string                 = NULL;
-	static char *function                 = "libbfoverlay_descriptor_file_read";
+	static char *function                 = "libbfoverlay_descriptor_file_read_data";
 	size_t line_string_size               = 0;
 	size_t value_string_size              = 0;
 	uint64_t value_64bit                  = 0;
@@ -268,7 +268,7 @@ int libbfoverlay_descriptor_file_read_data(
 		 error,
 		 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 		 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-		 "%s: unable to retrieve number of lines",
+		 "%s: unable to retrieve number of lines.",
 		 function );
 
 		goto on_error;
@@ -372,7 +372,7 @@ int libbfoverlay_descriptor_file_read_data(
 			 error,
 			 LIBCERROR_ERROR_DOMAIN_RUNTIME,
 			 LIBCERROR_RUNTIME_ERROR_GET_FAILED,
-			 "%s: unable to retrieve number of values",
+			 "%s: unable to retrieve number of values.",
 			 function );
 
 			goto on_error;

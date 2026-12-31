@@ -27,8 +27,9 @@
 #include <stdlib.h>
 #endif
 
-#include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_libbfoverlay.h"
+#include "bfoverlay_test_libcdata.h"
+#include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_macros.h"
 #include "bfoverlay_test_memory.h"
 #include "bfoverlay_test_unused.h"
@@ -270,6 +271,230 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libbfoverlay_range_compare function
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_range_compare(
+     void )
+{
+	libbfoverlay_range_t *first_range  = NULL;
+	libbfoverlay_range_t *second_range = NULL;
+	libcerror_error_t *error           = NULL;
+	int result                         = 0;
+
+	/* Initialize test
+	 */
+	result = libbfoverlay_range_initialize(
+	          &first_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "first_range",
+			 first_range );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	result = libbfoverlay_range_initialize(
+	          &second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "second_range",
+			 second_range );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	/* Test regular cases
+	 */
+	first_range->start_offset  = 0;
+	first_range->end_offset    = 1024;
+
+	second_range->start_offset = 2048;
+	second_range->end_offset   = 4096;
+
+	result = libbfoverlay_range_compare(
+	          first_range,
+	          second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 LIBCDATA_COMPARE_LESS );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	/* Test regular case where the end offset of the first range
+	 * is adjacent to the start offset of the second range
+	 * note that the end offset is the upper bound of the range
+	 * and is not considered part of the range
+	 */
+	second_range->start_offset = 1024;
+
+	result = libbfoverlay_range_compare(
+	          first_range,
+	          second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 LIBCDATA_COMPARE_LESS );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	/* Test regular case where the ranges overlap
+	 */
+	second_range->start_offset = 512;
+	second_range->end_offset   = 2048;
+
+	result = libbfoverlay_range_compare(
+	          first_range,
+	          second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 LIBCDATA_COMPARE_EQUAL );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	/* Test regular case where the first range starts
+	 * after the end offset of the second range
+	 */
+	first_range->start_offset  = 2048;
+	first_range->end_offset    = 4096;
+
+	result = libbfoverlay_range_compare(
+	          first_range,
+	          second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 LIBCDATA_COMPARE_GREATER );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	/* Test error cases
+	 */
+	result = libbfoverlay_range_compare(
+	          NULL,
+	          second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+			 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_range_compare(
+	          first_range,
+	          NULL,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+			 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbfoverlay_range_free(
+	          &first_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "first_range",
+			 first_range );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	result = libbfoverlay_range_free(
+	          &second_range,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+			 result,
+			 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "second_range",
+			 second_range );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+			 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( first_range != NULL )
+	{
+		libbfoverlay_range_free(
+		 &first_range,
+		 NULL );
+	}
+	if( second_range != NULL )
+	{
+		libbfoverlay_range_free(
+		 &second_range,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
 /* The main program
@@ -297,7 +522,9 @@ int main(
 	 "libbfoverlay_range_free",
 	 bfoverlay_test_range_free );
 
-	/* TODO add tests for libbfoverlay_range_compare */
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_range_compare",
+	 bfoverlay_test_range_compare );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
@@ -308,6 +535,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
+#endif
 }
 

@@ -85,7 +85,12 @@ int libbfoverlay_layer_initialize(
 		 "%s: unable to clear layer.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *layer );
+
+		*layer = NULL;
+
+		return( -1 );
 	}
 	( *layer )->size        = -1;
 	( *layer )->file_offset = -1;

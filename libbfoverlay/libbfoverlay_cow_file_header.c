@@ -91,7 +91,12 @@ int libbfoverlay_cow_file_header_initialize(
 		 "%s: unable to clear COW file header.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *cow_file_header );
+
+		*cow_file_header = NULL;
+
+		return( -1 );
 	}
 	return( 1 );
 
@@ -448,12 +453,12 @@ int libbfoverlay_cow_file_header_write_file_io_pool(
 	}
 #endif
 	write_count = libbfio_pool_write_buffer_at_offset(
-	              file_io_pool,
-	              file_io_pool_entry,
-	              cow_file_header_data,
-	              sizeof( bfoverlay_cow_file_header_t ),
-	              file_offset,
-	              error );
+	               file_io_pool,
+	               file_io_pool_entry,
+	               cow_file_header_data,
+	               sizeof( bfoverlay_cow_file_header_t ),
+	               file_offset,
+	               error );
 
 	if( write_count != (ssize_t) sizeof( bfoverlay_cow_file_header_t ) )
 	{
@@ -483,12 +488,12 @@ int libbfoverlay_cow_file_header_write_file_io_pool(
 		return( -1 );
 	}
 	write_count = libbfio_pool_write_buffer_at_offset(
-	              file_io_pool,
-	              file_io_pool_entry,
-	              cow_allocation_table_entry_data,
-	              8,
-	              cow_file_header->block_size - 8,
-	              error );
+	               file_io_pool,
+	               file_io_pool_entry,
+	               cow_allocation_table_entry_data,
+	               8,
+	               cow_file_header->block_size - 8,
+	               error );
 
 	if( write_count != (ssize_t) 8 )
 	{

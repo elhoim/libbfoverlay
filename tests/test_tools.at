@@ -1,6 +1,25 @@
 m4_include([package.m4])
 m4_include([test_macros.at])
 
+AT_TEST_HELPER_FN(
+  [run_bfoverlaytools_binary],
+  [path arguments],
+  [Resolves and runs a bfoverlaytools binary],
+  [if test -x "$abs_top_builddir/bfoverlaytools/$[]1"; then
+    BINARY="$abs_top_builddir/bfoverlaytools/$[]1"
+  elif test -x "$abs_top_builddir/bfoverlaytools/$[]1.exe"; then
+    # Prevent wine debug messages failing the test.
+    WINEDEBUG=-all
+
+    BINARY="$abs_top_builddir/bfoverlaytools/$[]1.exe"
+  else
+    echo "Missing binary: $[]1"
+    exit 127
+  fi
+  shift
+
+  $BINARY "$[]@"
+  ])
 
 dnl Wrap m4_define to overwrite AT_TESTSUITE_NAME
 m4_define([_M4_DEFINE_HOOK], m4_defn([m4_define]))
@@ -32,4 +51,82 @@ SETUP_HELPER_FUNCTIONS
 
 RUN_TEST_BINARIES(
   [SKIP_TOOLS_TESTS],
-  [tools_output tools_signal])
+  [tools_getopt tools_mount_file_entry tools_mount_file_system tools_mount_handle tools_output tools_signal])
+
+AT_SETUP([bfoverlaymount with option: -h])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bfoverlaytools_binary bfoverlaymount -h],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bfoverlaymount with option: -V])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bfoverlaytools_binary bfoverlaymount -V],
+  [0],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bfoverlaymount with invalid option: -Z])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bfoverlaytools_binary bfoverlaymount -Z],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bfoverlaymount without arguments])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bfoverlaytools_binary bfoverlaymount],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bfoverlaymount without mount point])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bfoverlaytools_binary bfoverlaymount nonexistent_descriptor],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP
+
+AT_SETUP([bfoverlaymount with nonexistent descriptor file])
+
+AT_SKIP_IF(
+  [test -n "${SKIP_TOOLS_TESTS}" || test -n "${SKIP_TOOLS_END_TO_END_TESTS}"])
+
+AT_CHECK(
+  [ath_fn_run_bfoverlaytools_binary bfoverlaymount -v -S .raw -T bfoverlaymount_trace.log nonexistent_descriptor nonexistent_mount_point],
+  [1],
+  [ignore],
+  [ignore])
+
+AT_CLEANUP

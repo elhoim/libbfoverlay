@@ -33,6 +33,8 @@
 #include "bfoverlay_test_macros.h"
 #include "bfoverlay_test_unused.h"
 
+#include "../libbfoverlay/libbfoverlay_support.h"
+
 /* Tests the libbfoverlay_get_version function
  * Returns 1 if successful or 0 if not
  */
@@ -163,6 +165,31 @@ on_error:
 	return( 0 );
 }
 
+#if defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT )
+
+/* Tests the libbfoverlay_get_access_flags_read function
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_get_access_flags_read(
+     void )
+{
+	int access_flags = 0;
+
+	access_flags = libbfoverlay_get_access_flags_read();
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "access_flags",
+	 access_flags,
+	 LIBBFOVERLAY_ACCESS_FLAG_READ );
+
+	return( 1 );
+
+on_error:
+	return( 0 );
+}
+
+#endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -181,6 +208,22 @@ int main(
 	BFOVERLAY_TEST_RUN(
 	 "libbfoverlay_get_version",
 	 bfoverlay_test_get_version );
+
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_get_codepage",
+	 bfoverlay_test_get_codepage );
+
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_set_codepage",
+	 bfoverlay_test_set_codepage );
+
+#if defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT )
+
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_get_access_flags_read",
+	 bfoverlay_test_get_access_flags_read );
+
+#endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
 	return( EXIT_SUCCESS );
 

@@ -85,7 +85,12 @@ int libbfoverlay_range_initialize(
 		 "%s: unable to clear range.",
 		 function );
 
-		goto on_error;
+		memory_free(
+		 *range );
+
+		*range = NULL;
+
+		return( -1 );
 	}
 	( *range )->data_file_index = -1;
 	( *range )->start_offset    = (off64_t) -1;

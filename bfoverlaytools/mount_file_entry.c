@@ -493,7 +493,8 @@ int mount_file_entry_get_file_mode(
 	}
 	else
 	{
-/* TODO determine if file is writable */
+		/* TODO determine if file is writable
+		 */
 		*file_mode = S_IFREG | 0644;
 	}
 	return( 1 );

@@ -21,6 +21,7 @@
 
 #include <common.h>
 #include <file_stream.h>
+#include <narrow_string.h>
 #include <types.h>
 
 #if defined( HAVE_STDLIB_H ) || defined( WINAPI )
@@ -529,7 +530,7 @@ int bfoverlay_test_descriptor_file_read_data(
 	          138,
 	          &error );
 
-	bfoverlay_test_descriptor_file_data1[ 58 ] = '1';
+	bfoverlay_test_descriptor_file_data1[ 58 ] = '2';
 
 	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
 	 "result",
@@ -774,7 +775,54 @@ int bfoverlay_test_descriptor_file_read_file_io_handle(
 
 	/* Test data invalid
 	 */
-/* TODO implement */
+	result = bfoverlay_test_open_file_io_handle(
+	          &file_io_handle,
+	          (uint8_t *) "# invalid basic file overlay descriptor file\nlayer: offset=0 size=1024\n",
+	          71,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "file_io_handle",
+	 file_io_handle );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_descriptor_file_read_file_io_handle(
+	          descriptor_file,
+	          file_io_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	result = bfoverlay_test_close_file_io_handle(
+	          &file_io_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
 
 	/* Clean up
 	 */
@@ -818,6 +866,518 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the libbfoverlay_descriptor_get_number_of_layers function
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_descriptor_get_number_of_layers(
+     void )
+{
+	libbfoverlay_descriptor_file_t *descriptor_file = NULL;
+	libcerror_error_t *error                        = NULL;
+	int number_of_layers                            = 0;
+	int result                                      = 0;
+
+	/* Initialize test
+	 */
+	result = libbfoverlay_descriptor_file_initialize(
+	          &descriptor_file,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "descriptor_file",
+	 descriptor_file );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_descriptor_file_read_data(
+	          descriptor_file,
+	          bfoverlay_test_descriptor_file_data1,
+	          138,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular cases
+	 */
+	result = libbfoverlay_descriptor_get_number_of_layers(
+	          descriptor_file,
+	          &number_of_layers,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "number_of_layers",
+	 number_of_layers,
+	 2 );
+
+	/* Test error cases
+	 */
+	result = libbfoverlay_descriptor_get_number_of_layers(
+	          NULL,
+	          &number_of_layers,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_descriptor_get_number_of_layers(
+	          descriptor_file,
+	          NULL,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbfoverlay_descriptor_file_free(
+	          &descriptor_file,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "descriptor_file",
+	 descriptor_file );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+			libcerror_error_free(
+			 &error );
+	}
+	if( descriptor_file != NULL )
+	{
+			libbfoverlay_descriptor_file_free(
+			 &descriptor_file,
+			 NULL );
+	}
+	return( 0 );
+}
+
+/* Tests the libbfoverlay_descriptor_get_layer_by_index function
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_descriptor_get_layer_by_index(
+     void )
+{
+	libbfoverlay_descriptor_file_t *descriptor_file = NULL;
+	libbfoverlay_layer_t *layer                     = NULL;
+	libcerror_error_t *error                        = NULL;
+	int result                                      = 0;
+
+	/* Initialize test
+	 */
+	result = libbfoverlay_descriptor_file_initialize(
+	          &descriptor_file,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "descriptor_file",
+	 descriptor_file );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_descriptor_file_read_data(
+	          descriptor_file,
+	          bfoverlay_test_descriptor_file_data1,
+	          138,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test regular case for the base layer
+	 */
+	result = libbfoverlay_descriptor_get_layer_by_index(
+	          descriptor_file,
+	          0,
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "layer",
+	 layer );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT64(
+	 "layer->offset",
+	 layer->offset,
+	 (int64_t) 0 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT64(
+	 "layer->size",
+	 layer->size,
+	 (int64_t) 2147483648 );
+
+	/* Test regular case for the data layer
+	 */
+	result = libbfoverlay_descriptor_get_layer_by_index(
+	          descriptor_file,
+	          1,
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "layer",
+	 layer );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT64(
+	 "layer->offset",
+	 layer->offset,
+	 (int64_t) 16777216 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT64(
+	 "layer->size",
+	 layer->size,
+	 (int64_t) 1073741824 );
+
+	/* Test error cases
+	 */
+	result = libbfoverlay_descriptor_get_layer_by_index(
+	          NULL,
+	          0,
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_descriptor_get_layer_by_index(
+	          descriptor_file,
+	          -1,
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	result = libbfoverlay_descriptor_get_layer_by_index(
+	          descriptor_file,
+	          2,
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+	libcerror_error_free(
+	 &error );
+
+	/* Clean up
+	 */
+	result = libbfoverlay_descriptor_file_free(
+	          &descriptor_file,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "descriptor_file",
+	 descriptor_file );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+			libcerror_error_free(
+			 &error );
+	}
+	if( descriptor_file != NULL )
+	{
+			libbfoverlay_descriptor_file_free(
+			 &descriptor_file,
+			 NULL );
+	}
+	return( 0 );
+}
+
+static const char *bfoverlay_test_descriptor_file_invalid_cases[] = {
+	/* Only header line (number_of_lines < 2)
+	 */
+	"# basic file overlay descriptor file",
+	/* Too many values on a line (number_of_values > 4)
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024 file=\"a.raw\" file_offset=0 extra=1",
+	/* Size exceeds INT64_MAX
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=9999999999999999999",
+	/* Invalid file_offset value
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024 file=\"a.raw\" file_offset=xyz",
+	/* Multiple COW layers
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=0 file=\"c1.cow\" copy-on-write\nlayer: offset=0 file=\"c2.cow\" copy-on-write",
+	/* COW layer with size
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=0 size=512 file=\"c.cow\" copy-on-write",
+	/* COW layer with file_offset
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=0 file=\"c.cow\" file_offset=0 copy-on-write",
+	/* COW layer not last
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=0 file=\"c.cow\" copy-on-write\nlayer: offset=0 size=512 file=\"a.raw\"",
+	/* Layer without data file missing size
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 file_offset=0",
+	/* Layer without data file specifying file_offset
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024 file_offset=0",
+	/* Base layer with non-zero offset
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=512 size=1024",
+	/* Successive layer negative offset out of bounds
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=-1024 size=512 file=\"a.raw\"",
+	/* Successive layer positive offset out of bounds
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=1024 size=512 file=\"a.raw\"",
+	/* Successive layer size out of bounds
+	 */
+	"# basic file overlay descriptor file\nlayer: offset=0 size=1024\nlayer: offset=512 size=1024 file=\"a.raw\""
+};
+
+static const char *bfoverlay_test_descriptor_file_valid_cow =
+ "# basic file overlay descriptor file\n"
+ "layer: offset=0 size=8192\n"
+ "layer: offset=-1024 size=512 file=\"data.raw\"\n"
+ "layer: offset=0 file=\"cow.raw\" copy-on-write\n";
+
+/* Tests additional valid and invalid descriptor file data cases
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_descriptor_file_read_data_cases(
+     void )
+{
+	libbfoverlay_descriptor_file_t *descriptor_file = NULL;
+	libcerror_error_t *error                        = NULL;
+	size_t case_index                               = 0;
+	size_t data_size                                = 0;
+	size_t number_of_cases                          = sizeof( bfoverlay_test_descriptor_file_invalid_cases ) / sizeof( const char * );
+	int result                                      = 0;
+
+	/* Test valid descriptor with COW layer, negative offset, default file_offset, and trailing empty line
+	 */
+	result = libbfoverlay_descriptor_file_initialize(
+	          &descriptor_file,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	data_size = narrow_string_length(
+	             bfoverlay_test_descriptor_file_valid_cow );
+
+	result = libbfoverlay_descriptor_file_read_data(
+	          descriptor_file,
+	          (const uint8_t *) bfoverlay_test_descriptor_file_valid_cow,
+	          data_size,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_descriptor_file_free(
+	          &descriptor_file,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test invalid descriptor cases
+	 */
+	for( case_index = 0;
+	     case_index < number_of_cases;
+	     case_index++ )
+	{
+		result = libbfoverlay_descriptor_file_initialize(
+		          &descriptor_file,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		data_size = narrow_string_length(
+		             bfoverlay_test_descriptor_file_invalid_cases[ case_index ] );
+
+		result = libbfoverlay_descriptor_file_read_data(
+		          descriptor_file,
+		          (const uint8_t *) bfoverlay_test_descriptor_file_invalid_cases[ case_index ],
+		          data_size,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = libbfoverlay_descriptor_file_free(
+		          &descriptor_file,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( descriptor_file != NULL )
+	{
+		libbfoverlay_descriptor_file_free(
+		 &descriptor_file,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
 /* The main program
@@ -850,12 +1410,20 @@ int main(
 	 bfoverlay_test_descriptor_file_read_data );
 
 	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_descriptor_file_read_data_cases",
+	 bfoverlay_test_descriptor_file_read_data_cases );
+
+	BFOVERLAY_TEST_RUN(
 	 "libbfoverlay_descriptor_file_read_file_io_handle",
 	 bfoverlay_test_descriptor_file_read_file_io_handle );
 
-	/* TODO add tests for libbfoverlay_descriptor_get_number_of_layers */
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_descriptor_get_number_of_layers",
+	 bfoverlay_test_descriptor_get_number_of_layers );
 
-	/* TODO add tests for libbfoverlay_descriptor_get_layer_by_index */
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_descriptor_get_layer_by_index",
+	 bfoverlay_test_descriptor_get_layer_by_index );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
@@ -866,6 +1434,6 @@ int main(
 on_error:
 	return( EXIT_FAILURE );
 
-#endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
+#endif
 }
 
