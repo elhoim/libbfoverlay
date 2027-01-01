@@ -1394,6 +1394,1014 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the mount file system functions with missing handles and failing functions
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_tools_mount_file_system_error_cases(
+     void )
+{
+	libcerror_error_t *error         = NULL;
+	libcdata_array_t *handles_array  = NULL;
+	mount_file_system_t *file_system = NULL;
+	int number_of_handles            = 0;
+	int result                       = 0;
+
+#if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+	FILE *file_stream                = NULL;
+#endif
+
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+	system_character_t path[ 32 ];
+
+	int copy_index                   = 0;
+	int handle_index                 = 0;
+#endif
+
+	result = mount_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases where the handles array is missing
+	 */
+	handles_array = file_system->handles_array;
+
+	file_system->handles_array = NULL;
+
+	result = mount_file_system_signal_abort(
+	          file_system,
+	          &error );
+
+	file_system->handles_array = handles_array;
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	file_system->handles_array = NULL;
+
+	result = mount_file_system_get_number_of_handles(
+	          file_system,
+	          &number_of_handles,
+	          &error );
+
+	file_system->handles_array = handles_array;
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+	/* Test mount_file_system_set_path_prefix with malloc failing
+	 */
+	bfoverlay_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_system_set_path_prefix(
+	          file_system,
+	          _SYSTEM_STRING( "/bfoverlay" ),
+	          11,
+	          &error );
+
+	if( bfoverlay_test_malloc_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_malloc_attempts_before_fail = -1;
+
+		memory_free(
+		 file_system->path_prefix );
+
+		file_system->path_prefix = NULL;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_INSUFFICIENT );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system->path_prefix",
+		 file_system->path_prefix );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_SIZE(
+		 "file_system->path_prefix_size",
+		 file_system->path_prefix_size,
+		 (size_t) 0 );
+	}
+
+	/* Test mount_file_system_set_path_prefix with memcpy failing
+	 */
+	bfoverlay_test_memcpy_attempts_before_fail = 0;
+
+	result = mount_file_system_set_path_prefix(
+	          file_system,
+	          _SYSTEM_STRING( "/bfoverlay" ),
+	          11,
+	          &error );
+
+	if( bfoverlay_test_memcpy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_memcpy_attempts_before_fail = -1;
+
+		memory_free(
+		 file_system->path_prefix );
+
+		file_system->path_prefix = NULL;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_COPY_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system->path_prefix",
+		 file_system->path_prefix );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_SIZE(
+		 "file_system->path_prefix_size",
+		 file_system->path_prefix_size,
+		 (size_t) 0 );
+	}
+
+	/* Test mount_file_system_set_path_suffix with malloc failing
+	 */
+	bfoverlay_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_system_set_path_suffix(
+	          file_system,
+	          _SYSTEM_STRING( ".raw" ),
+	          5,
+	          &error );
+
+	if( bfoverlay_test_malloc_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_malloc_attempts_before_fail = -1;
+
+		memory_free(
+		 file_system->path_suffix );
+
+		file_system->path_suffix = NULL;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_INSUFFICIENT );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system->path_suffix",
+		 file_system->path_suffix );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_SIZE(
+		 "file_system->path_suffix_size",
+		 file_system->path_suffix_size,
+		 (size_t) 0 );
+	}
+
+	/* Test mount_file_system_set_path_suffix with memcpy failing
+	 */
+	bfoverlay_test_memcpy_attempts_before_fail = 0;
+
+	result = mount_file_system_set_path_suffix(
+	          file_system,
+	          _SYSTEM_STRING( ".raw" ),
+	          5,
+	          &error );
+
+	if( bfoverlay_test_memcpy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_memcpy_attempts_before_fail = -1;
+
+		memory_free(
+		 file_system->path_suffix );
+
+		file_system->path_suffix = NULL;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_COPY_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system->path_suffix",
+		 file_system->path_suffix );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_SIZE(
+		 "file_system->path_suffix_size",
+		 file_system->path_suffix_size,
+		 (size_t) 0 );
+	}
+
+	for( handle_index = 0;
+	     handle_index < 16;
+	     handle_index++ )
+	{
+		result = mount_file_system_append_handle(
+		          file_system,
+		          NULL,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+
+	/* Test mount_file_system_append_handle with realloc failing for the 17th handle
+	 */
+	bfoverlay_test_realloc_attempts_before_fail = 0;
+
+	result = mount_file_system_append_handle(
+	          file_system,
+	          NULL,
+	          &error );
+
+	if( bfoverlay_test_realloc_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_realloc_attempts_before_fail = -1;
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		result = mount_file_system_get_number_of_handles(
+		          file_system,
+		          &number_of_handles,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "number_of_handles",
+		 number_of_handles,
+		 16 );
+	}
+
+	result = mount_file_system_free(
+	          &file_system,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_MULTI_THREAD_SUPPORT )
+	/* Test mount_file_system_set_io_trace_file with malloc failing
+	 */
+	bfoverlay_test_malloc_attempts_before_fail = 0;
+
+	result = mount_file_system_set_io_trace_file(
+	          file_system,
+	          _SYSTEM_STRING( "bfoverlay_test_mount_file_system_trace.log" ),
+	          &error );
+
+	if( bfoverlay_test_malloc_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_malloc_attempts_before_fail = -1;
+
+		result = mount_file_system_free(
+		          &file_system,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = mount_file_system_initialize(
+		          &file_system,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system->io_trace_mutex",
+		 file_system->io_trace_mutex );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system->io_trace_file_stream",
+		 file_system->io_trace_file_stream );
+	}
+#endif /* defined( HAVE_MULTI_THREAD_SUPPORT ) */
+	/* Test mount_file_system_get_path_from_handle_index with memcpy failing
+	 */
+	result = mount_file_system_set_path_prefix(
+	          file_system,
+	          _SYSTEM_STRING( "/bfoverlay" ),
+	          11,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_file_system_set_path_suffix(
+	          file_system,
+	          _SYSTEM_STRING( ".raw" ),
+	          5,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( copy_index = 0;
+	     copy_index < 2;
+	     copy_index++ )
+	{
+		bfoverlay_test_memcpy_attempts_before_fail = copy_index;
+
+		result = mount_file_system_get_path_from_handle_index(
+		          file_system,
+		          0,
+		          path,
+		          32,
+		          &error );
+
+		if( bfoverlay_test_memcpy_attempts_before_fail != -1 )
+		{
+			bfoverlay_test_memcpy_attempts_before_fail = -1;
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
+		else
+		{
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			result = libcerror_error_matches(
+			          error,
+			          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			          LIBCERROR_RUNTIME_ERROR_COPY_FAILED );
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+#endif /* defined( HAVE_BFOVERLAY_TEST_MEMORY ) */
+
+	/* Test error case where a handle is missing
+	 */
+	result = mount_file_system_append_handle(
+	          file_system,
+	          NULL,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_file_system_signal_abort(
+	          file_system,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+	result = mount_file_system_set_io_trace_file(
+	          file_system,
+	          _SYSTEM_STRING( "bfoverlay_test_mount_file_system_trace.log" ),
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test mount_file_system_write_io_trace with the mutex failing
+	 */
+	bfoverlay_test_pthread_mutex_lock_attempts_before_fail = 0;
+
+	result = mount_file_system_write_io_trace(
+	          file_system,
+	          "read",
+	          0,
+	          0,
+	          NULL,
+	          0,
+	          &error );
+
+	if( bfoverlay_test_pthread_mutex_lock_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_pthread_mutex_lock_attempts_before_fail = -1;
+
+		libcerror_error_free(
+		 &error );
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	bfoverlay_test_pthread_mutex_unlock_attempts_before_fail = 0;
+
+	result = mount_file_system_write_io_trace(
+	          file_system,
+	          "read",
+	          0,
+	          0,
+	          NULL,
+	          0,
+	          &error );
+
+	if( bfoverlay_test_pthread_mutex_unlock_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_pthread_mutex_unlock_attempts_before_fail = -1;
+
+		libcerror_error_free(
+		 &error );
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	result = mount_file_system_write_io_trace(
+	          file_system,
+	          "read",
+	          0,
+	          0,
+	          NULL,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test mount_file_system_free with fclose failing
+	 */
+	file_stream = file_system->io_trace_file_stream;
+
+	bfoverlay_test_fclose_attempts_before_fail = 0;
+
+	result = mount_file_system_free(
+	          &file_system,
+	          &error );
+
+	if( bfoverlay_test_fclose_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_fclose_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_IO,
+		          LIBCERROR_IO_ERROR_CLOSE_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		file_stream_close(
+		 file_stream );
+	}
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "file_system",
+	 file_system );
+
+	/* Test mount_file_system_free with the mutex failing
+	 */
+	result = mount_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_file_system_set_io_trace_file(
+	          file_system,
+	          _SYSTEM_STRING( "bfoverlay_test_mount_file_system_trace.log" ),
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	bfoverlay_test_pthread_mutex_destroy_attempts_before_fail = 0;
+
+	result = mount_file_system_free(
+	          &file_system,
+	          &error );
+
+	if( bfoverlay_test_pthread_mutex_destroy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_pthread_mutex_destroy_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "file_system",
+	 file_system );
+
+	/* Test mount_file_system_initialize with clock_gettime failing
+	 */
+	bfoverlay_test_clock_gettime_attempts_before_fail = 0;
+
+	result = mount_file_system_initialize(
+	          &file_system,
+	          &error );
+
+	if( bfoverlay_test_clock_gettime_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_clock_gettime_attempts_before_fail = -1;
+
+		result = mount_file_system_free(
+		          &file_system,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_GET_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "file_system",
+		 file_system );
+	}
+#endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
+
+	/* Clean up
+	 */
+	result = mount_file_system_free(
+	          &file_system,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	remove(
+	 "bfoverlay_test_mount_file_system_trace.log" );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_system != NULL )
+	{
+		mount_file_system_free(
+		 &file_system,
+		 NULL );
+	}
+	remove(
+	 "bfoverlay_test_mount_file_system_trace.log" );
+
+	return( 0 );
+}
+
+#if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+
+/* Tests the mount_file_system_print_data function with fprintf failing
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_tools_mount_file_system_print_data_repeated_lines(
+     void )
+{
+	uint8_t data[ 80 ];
+
+	FILE *file_stream   = NULL;
+	void *memset_result = NULL;
+	int fail_attempt    = 0;
+	int print_count     = 0;
+	int result          = 0;
+
+	memset_result = memory_set(
+	                 data,
+	                 0x41,
+	                 sizeof( data ) );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	file_stream = file_stream_open(
+	               "bfoverlay_test_mount_file_system_print.log",
+	               "wb" );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "file_stream",
+	 file_stream );
+
+	/* The first and last line of 16 bytes need 37 fprintf calls each, the lines in between 1
+	 */
+	for( fail_attempt = 0;
+	     fail_attempt < 80;
+	     fail_attempt++ )
+	{
+		bfoverlay_test_fprintf_attempts_before_fail = fail_attempt;
+
+		print_count = mount_file_system_print_data(
+		               file_stream,
+		               data,
+		               sizeof( data ) );
+
+		if( bfoverlay_test_fprintf_attempts_before_fail != -1 )
+		{
+			bfoverlay_test_fprintf_attempts_before_fail = -1;
+
+			BFOVERLAY_TEST_ASSERT_GREATER_THAN_INT(
+			 "print_count",
+			 print_count,
+			 0 );
+		}
+		else
+		{
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "print_count",
+			 print_count,
+			 -1 );
+		}
+	}
+
+	/* Clean up
+	 */
+	result = file_stream_close(
+	          file_stream );
+
+	file_stream = NULL;
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	remove(
+	 "bfoverlay_test_mount_file_system_print.log" );
+
+	return( 1 );
+
+on_error:
+	if( file_stream != NULL )
+	{
+		file_stream_close(
+		 file_stream );
+	}
+	remove(
+	 "bfoverlay_test_mount_file_system_print.log" );
+
+	return( 0 );
+}
+
+#endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1420,6 +2428,18 @@ int main(
 	BFOVERLAY_TEST_RUN(
 	 "mount_file_system_print_and_io_trace",
 	 bfoverlay_test_tools_mount_file_system_print_and_io_trace );
+
+	BFOVERLAY_TEST_RUN(
+	 "mount_file_system_error_cases",
+	 bfoverlay_test_tools_mount_file_system_error_cases );
+
+#if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+
+	BFOVERLAY_TEST_RUN(
+	 "mount_file_system_print_data_repeated_lines",
+	 bfoverlay_test_tools_mount_file_system_print_data_repeated_lines );
+
+#endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
 
 	return( EXIT_SUCCESS );
 

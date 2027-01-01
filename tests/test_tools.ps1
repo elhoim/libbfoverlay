@@ -1,6 +1,6 @@
 # Tests tools functions and types.
 
-$ToolsTests = "getopt mount_file_entry mount_file_system mount_handle output signal"
+$ToolsTests = "bfoverlaymount getopt mount_file_entry mount_file_system mount_fuse mount_handle output signal"
 $OptionSets = "" -split " "
 
 . .\test_functions.ps1

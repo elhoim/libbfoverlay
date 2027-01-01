@@ -35,6 +35,7 @@
 #include <stdlib.h>
 #endif
 
+#include "bfoverlay_test_function_hooks.h"
 #include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_macros.h"
 #include "bfoverlay_test_unused.h"
@@ -352,6 +353,80 @@ on_error:
 	return( 0 );
 }
 
+#if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+
+/* Tests the bfoverlaytools_output_initialize function with setvbuf failing for stdout and stderr
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_tools_output_initialize_setvbuf(
+     void )
+{
+	libcerror_error_t *error = NULL;
+	int test_number          = 0;
+	int result               = 0;
+
+	for( test_number = 0;
+	     test_number < 2;
+	     test_number++ )
+	{
+		bfoverlay_test_setvbuf_attempts_before_fail = test_number;
+
+		result = bfoverlaytools_output_initialize(
+		          _IONBF,
+		          &error );
+
+		if( bfoverlay_test_setvbuf_attempts_before_fail != -1 )
+		{
+			bfoverlay_test_setvbuf_attempts_before_fail = -1;
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+		}
+		else
+		{
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			result = libcerror_error_matches(
+			          error,
+			          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+			          LIBCERROR_RUNTIME_ERROR_SET_FAILED );
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			libcerror_error_free(
+			 &error );
+		}
+	}
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	return( 0 );
+}
+
+#endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -378,6 +453,14 @@ int main(
 	BFOVERLAY_TEST_RUN(
 	 "bfoverlaytools_output_version_fprint",
 	 bfoverlay_test_tools_output_version_fprint );
+
+#if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
+
+	BFOVERLAY_TEST_RUN(
+	 "bfoverlaytools_output_initialize_setvbuf",
+	 bfoverlay_test_tools_output_initialize_setvbuf );
+
+#endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
 
 	return( EXIT_SUCCESS );
 

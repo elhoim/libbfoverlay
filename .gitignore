@@ -145,9 +145,11 @@ stamp-h[1-9]
 /tests/bfoverlay_test_notify
 /tests/bfoverlay_test_range
 /tests/bfoverlay_test_support
+/tests/bfoverlay_test_tools_bfoverlaymount
 /tests/bfoverlay_test_tools_getopt
 /tests/bfoverlay_test_tools_mount_file_entry
 /tests/bfoverlay_test_tools_mount_file_system
+/tests/bfoverlay_test_tools_mount_fuse
 /tests/bfoverlay_test_tools_mount_handle
 /tests/bfoverlay_test_tools_output
 /tests/bfoverlay_test_tools_signal

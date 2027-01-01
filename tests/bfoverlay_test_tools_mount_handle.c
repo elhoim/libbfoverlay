@@ -31,11 +31,15 @@
 #include <stdlib.h>
 #endif
 
+#include "bfoverlay_test_function_hooks.h"
+#include "bfoverlay_test_libbfoverlay.h"
 #include "bfoverlay_test_libcerror.h"
 #include "bfoverlay_test_macros.h"
 #include "bfoverlay_test_memory.h"
+#include "bfoverlay_test_rwlock.h"
 #include "bfoverlay_test_unused.h"
 
+#include "../bfoverlaytools/mount_file_system.h"
 #include "../bfoverlaytools/mount_handle.h"
 
 /* Helper to write a temporary file
@@ -1056,6 +1060,639 @@ on_error:
 	return( 0 );
 }
 
+/* Tests the mount handle functions with missing values and failing memory functions
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_tools_mount_handle_error_cases(
+     void )
+{
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+	uint8_t data[ 4096 ];
+#endif
+
+	libbfoverlay_handle_t *bfoverlay_handle = NULL;
+	libcerror_error_t *error                = NULL;
+	mount_file_system_t *file_system        = NULL;
+	mount_handle_t *mount_handle            = NULL;
+	int result                              = 0;
+
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+	void *memset_result                     = NULL;
+	int handle_index                        = 0;
+	int number_of_handles                   = 0;
+	int test_number                         = 0;
+#endif
+
+	result = mount_handle_initialize(
+	          &mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error cases where the file system is missing
+	 */
+	file_system = mount_handle->file_system;
+
+	mount_handle->file_system = NULL;
+
+	result = mount_handle_signal_abort(
+	          mount_handle,
+	          &error );
+
+	mount_handle->file_system = file_system;
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	mount_handle->file_system = NULL;
+
+	result = mount_handle_close(
+	          mount_handle,
+	          &error );
+
+	mount_handle->file_system = file_system;
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_ARGUMENTS,
+	          LIBCERROR_ARGUMENT_ERROR_INVALID_VALUE );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	file_system = NULL;
+
+	/* Test error case where a handle is not open, the handle is freed nevertheless
+	 */
+	result = libbfoverlay_handle_initialize(
+	          &bfoverlay_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_file_system_append_handle(
+	          mount_handle->file_system,
+	          bfoverlay_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	bfoverlay_handle = NULL;
+
+	result = mount_handle_signal_abort(
+	          mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_handle_close(
+	          mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_MISSING );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+	result = mount_handle_free(
+	          &mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+	/* Test mount_handle_open with malloc failing
+	 */
+	memset_result = memory_set(
+	                 data,
+	                 0x42,
+	                 sizeof( data ) );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	result = bfoverlay_test_tools_mount_handle_write_temp_file(
+	          "bfoverlay_test_mount_handle_data.raw",
+	          data,
+	          sizeof( data ) );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	result = bfoverlay_test_tools_mount_handle_write_temp_file(
+	          "bfoverlay_test_mount_handle_desc.txt",
+	          (const uint8_t *) bfoverlay_test_mount_handle_valid_descriptor,
+	          narrow_string_length(
+	           bfoverlay_test_mount_handle_valid_descriptor ) );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	for( test_number = 0;
+	     test_number < 192;
+	     test_number++ )
+	{
+		result = mount_handle_initialize(
+		          &mount_handle,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		bfoverlay_test_malloc_attempts_before_fail = test_number;
+
+		result = mount_handle_open(
+		          mount_handle,
+		          _SYSTEM_STRING( "bfoverlay_test_mount_handle_desc.txt" ),
+		          &error );
+
+		if( bfoverlay_test_malloc_attempts_before_fail != -1 )
+		{
+			bfoverlay_test_malloc_attempts_before_fail = -1;
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			result = mount_file_system_get_number_of_handles(
+			          mount_handle->file_system,
+			          &number_of_handles,
+			          &error );
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "number_of_handles",
+			 number_of_handles,
+			 1 );
+		}
+		else
+		{
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 -1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+			 "error",
+			 error );
+
+			libcerror_error_free(
+			 &error );
+
+			result = mount_file_system_get_number_of_handles(
+			          mount_handle->file_system,
+			          &number_of_handles,
+			          &error );
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "result",
+			 result,
+			 1 );
+
+			BFOVERLAY_TEST_ASSERT_IS_NULL(
+			 "error",
+			 error );
+
+			BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+			 "number_of_handles",
+			 number_of_handles,
+			 0 );
+		}
+
+		result = mount_handle_close(
+		          mount_handle,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 0 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = mount_handle_free(
+		          &mount_handle,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+
+	/* Test mount_handle_open with realloc failing when the 17th handle is added
+	 */
+	result = mount_handle_initialize(
+	          &mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	for( handle_index = 0;
+	     handle_index < 16;
+	     handle_index++ )
+	{
+		result = mount_file_system_append_handle(
+		          mount_handle->file_system,
+		          NULL,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+
+	bfoverlay_test_realloc_attempts_before_fail = 0;
+
+	result = mount_handle_open(
+	          mount_handle,
+	          _SYSTEM_STRING( "bfoverlay_test_mount_handle_desc.txt" ),
+	          &error );
+
+	if( bfoverlay_test_realloc_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_realloc_attempts_before_fail = -1;
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = mount_file_system_get_handle_by_index(
+		          mount_handle->file_system,
+		          16,
+		          &bfoverlay_handle,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		result = libbfoverlay_handle_free(
+		          &bfoverlay_handle,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_INSUFFICIENT );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		result = mount_file_system_get_number_of_handles(
+		          mount_handle->file_system,
+		          &number_of_handles,
+		          &error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "error",
+		 error );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "number_of_handles",
+		 number_of_handles,
+		 16 );
+	}
+
+	result = mount_handle_free(
+	          &mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+#endif /* defined( HAVE_BFOVERLAY_TEST_MEMORY ) */
+
+#if defined( HAVE_BFOVERLAY_TEST_RWLOCK )
+	/* Test mount_handle_close with a read/write lock failing and mount_handle_free with a mutex failing
+	 */
+	result = mount_handle_initialize(
+	          &mount_handle,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_handle_open(
+	          mount_handle,
+	          _SYSTEM_STRING( "bfoverlay_test_mount_handle_desc.txt" ),
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = mount_handle_set_io_trace_file(
+	          mount_handle,
+	          _SYSTEM_STRING( "bfoverlay_test_mount_handle_trace.log" ),
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	bfoverlay_test_pthread_rwlock_destroy_attempts_before_fail = 0;
+
+	result = mount_handle_close(
+	          mount_handle,
+	          &error );
+
+	if( bfoverlay_test_pthread_rwlock_destroy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_pthread_rwlock_destroy_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	bfoverlay_test_pthread_mutex_destroy_attempts_before_fail = 0;
+
+	result = mount_handle_free(
+	          &mount_handle,
+	          &error );
+
+	if( bfoverlay_test_pthread_mutex_destroy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_pthread_mutex_destroy_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+		          LIBCERROR_RUNTIME_ERROR_FINALIZE_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "mount_handle",
+	 mount_handle );
+#endif /* defined( HAVE_BFOVERLAY_TEST_RWLOCK ) */
+
+	/* Clean up
+	 */
+	remove(
+	 "bfoverlay_test_mount_handle_data.raw" );
+	remove(
+	 "bfoverlay_test_mount_handle_desc.txt" );
+	remove(
+	 "bfoverlay_test_mount_handle_trace.log" );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( bfoverlay_handle != NULL )
+	{
+		libbfoverlay_handle_free(
+		 &bfoverlay_handle,
+		 NULL );
+	}
+	if( mount_handle != NULL )
+	{
+		mount_handle_free(
+		 &mount_handle,
+		 NULL );
+	}
+	remove(
+	 "bfoverlay_test_mount_handle_data.raw" );
+	remove(
+	 "bfoverlay_test_mount_handle_desc.txt" );
+	remove(
+	 "bfoverlay_test_mount_handle_trace.log" );
+
+	return( 0 );
+}
+
 /* The main program
  */
 #if defined( HAVE_WIDE_SYSTEM_CHARACTER )
@@ -1086,6 +1723,10 @@ int main(
 	BFOVERLAY_TEST_RUN(
 	 "mount_handle_open_and_get_file_entry",
 	 bfoverlay_test_tools_mount_handle_open_and_get_file_entry );
+
+	BFOVERLAY_TEST_RUN(
+	 "mount_handle_error_cases",
+	 bfoverlay_test_tools_mount_handle_error_cases );
 
 	return( EXIT_SUCCESS );
 
