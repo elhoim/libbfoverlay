@@ -23,6 +23,7 @@
 #define _BFOVERLAY_TEST_FUNCTION_HOOKS_H
 
 #include <common.h>
+#include <types.h>
 
 #if defined( __cplusplus )
 extern "C" {
@@ -44,6 +45,14 @@ extern "C" {
 
 #define BFOVERLAY_TEST_FUNCTION_HOOKS	1
 
+/* The stat and fstat functions are not available via dlsym in glibc before version 2.33
+ */
+#if defined( HAVE_SYS_STAT_H ) && ( !defined( __GLIBC__ ) || ( __GLIBC__ > 2 ) || ( ( __GLIBC__ == 2 ) && ( __GLIBC_MINOR__ >= 33 ) ) )
+
+#define BFOVERLAY_TEST_STAT_HOOKS	1
+
+#endif
+
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) && !defined( __clang__ ) */
 #endif /* !defined( LIBBFOVERLAY_DLL_IMPORT ) && !defined( __CYGWIN__ ) */
 #endif /* defined( __aarch64__ ) || defined( __x86__ ) || defined( __x86_64__ ) */
@@ -51,11 +60,29 @@ extern "C" {
 
 #if defined( BFOVERLAY_TEST_FUNCTION_HOOKS )
 
+extern int bfoverlay_test_clock_gettime_attempts_before_fail;
+
 extern int bfoverlay_test_fclose_attempts_before_fail;
 
 extern int bfoverlay_test_fprintf_attempts_before_fail;
 
+extern int bfoverlay_test_pthread_mutex_destroy_attempts_before_fail;
+
+extern int bfoverlay_test_pthread_mutex_lock_attempts_before_fail;
+
+extern int bfoverlay_test_pthread_mutex_unlock_attempts_before_fail;
+
+extern int bfoverlay_test_setvbuf_attempts_before_fail;
+
 extern int bfoverlay_test_signal_attempts_before_fail;
+
+#if defined( BFOVERLAY_TEST_STAT_HOOKS )
+
+extern int bfoverlay_test_fstat_attempts_before_fail;
+
+extern int bfoverlay_test_stat_attempts_before_fail;
+
+#endif /* defined( BFOVERLAY_TEST_STAT_HOOKS ) */
 
 #endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
 

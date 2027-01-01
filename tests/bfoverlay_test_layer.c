@@ -485,6 +485,171 @@ on_error:
 	return( 0 );
 }
 
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+
+/* Tests the libbfoverlay_layer_set_data_file_path function with failing memory functions
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_layer_set_data_file_path_memory(
+     void )
+{
+	libcerror_error_t *error    = NULL;
+	libbfoverlay_layer_t *layer = NULL;
+	int result                  = 0;
+
+	result = libbfoverlay_layer_initialize(
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test libbfoverlay_layer_set_data_file_path with malloc failing
+	 */
+	bfoverlay_test_malloc_attempts_before_fail = 0;
+
+	result = libbfoverlay_layer_set_data_file_path(
+	          layer,
+	          (uint8_t *) "data.raw",
+	          9,
+	          &error );
+
+	if( bfoverlay_test_malloc_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_malloc_attempts_before_fail = -1;
+
+		memory_free(
+		 layer->data_file_path );
+
+		layer->data_file_path = NULL;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_INSUFFICIENT );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "layer->data_file_path",
+		 layer->data_file_path );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_SIZE(
+		 "layer->data_file_path_size",
+		 layer->data_file_path_size,
+		 (size_t) 0 );
+	}
+
+	/* Test libbfoverlay_layer_set_data_file_path with memcpy failing
+	 */
+	bfoverlay_test_memcpy_attempts_before_fail = 0;
+
+	result = libbfoverlay_layer_set_data_file_path(
+	          layer,
+	          (uint8_t *) "data.raw",
+	          9,
+	          &error );
+
+	if( bfoverlay_test_memcpy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_memcpy_attempts_before_fail = -1;
+
+		memory_free(
+		 layer->data_file_path );
+
+		layer->data_file_path = NULL;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_COPY_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+
+		BFOVERLAY_TEST_ASSERT_IS_NULL(
+		 "layer->data_file_path",
+		 layer->data_file_path );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_SIZE(
+		 "layer->data_file_path_size",
+		 layer->data_file_path_size,
+		 (size_t) 0 );
+	}
+
+	/* Clean up
+	 */
+	result = libbfoverlay_layer_free(
+	          &layer,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( layer != NULL )
+	{
+		libbfoverlay_layer_free(
+		 &layer,
+		 NULL );
+	}
+	return( 0 );
+}
+
+#endif /* defined( HAVE_BFOVERLAY_TEST_MEMORY ) */
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
 /* The main program
@@ -515,6 +680,14 @@ int main(
 	BFOVERLAY_TEST_RUN(
 	 "libbfoverlay_layer_set_data_file_path",
 	 bfoverlay_test_layer_set_data_file_path );
+
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_layer_set_data_file_path_memory",
+	 bfoverlay_test_layer_set_data_file_path_memory );
+
+#endif /* defined( HAVE_BFOVERLAY_TEST_MEMORY ) */
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 

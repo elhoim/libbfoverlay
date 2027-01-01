@@ -1196,6 +1196,454 @@ on_error:
 }
 
 
+/* Tests the libbfoverlay_cow_file_header functions with different data sizes and error cases
+ * Returns 1 if successful or 0 if not
+ */
+int bfoverlay_test_cow_file_header_data_size(
+     void )
+{
+	uint8_t data[ 4096 ];
+
+	libbfio_pool_t *file_io_pool                    = NULL;
+	libbfoverlay_cow_file_header_t *cow_file_header = NULL;
+	libcerror_error_t *error                        = NULL;
+	void *memset_result                             = NULL;
+	int result                                      = 0;
+
+	memset_result = memory_set(
+	                 data,
+	                 0,
+	                 sizeof( data ) );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "memset_result",
+	 memset_result );
+
+	result = libbfoverlay_cow_file_header_initialize(
+	          &cow_file_header,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = bfoverlay_test_open_file_io_pool(
+	          &file_io_pool,
+	          data,
+	          sizeof( data ),
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test the number of allocated blocks
+	 */
+	cow_file_header->data_size = 0;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "cow_file_header->number_of_allocated_blocks",
+	 cow_file_header->number_of_allocated_blocks,
+	 (uint64_t) 0 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 39 ]",
+	 data[ 39 ],
+	 0 );
+
+	cow_file_header->data_size = 1;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "cow_file_header->number_of_allocated_blocks",
+	 cow_file_header->number_of_allocated_blocks,
+	 (uint64_t) 1 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 39 ]",
+	 data[ 39 ],
+	 1 );
+
+	cow_file_header->data_size = 4096;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "cow_file_header->number_of_allocated_blocks",
+	 cow_file_header->number_of_allocated_blocks,
+	 (uint64_t) 1 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 39 ]",
+	 data[ 39 ],
+	 1 );
+
+	cow_file_header->data_size = 4097;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "cow_file_header->number_of_allocated_blocks",
+	 cow_file_header->number_of_allocated_blocks,
+	 (uint64_t) 2 );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 39 ]",
+	 data[ 39 ],
+	 2 );
+
+	/* Test reading back the written data
+	 */
+	result = libbfoverlay_cow_file_header_read_data(
+	          cow_file_header,
+	          data,
+	          48,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT64(
+	 "cow_file_header->data_size",
+	 cow_file_header->data_size,
+	 (uint64_t) 4097 );
+
+	/* Test error case where the format version is not supported
+	 */
+	data[ 15 ] ^= 0x01;
+
+	result = libbfoverlay_cow_file_header_read_data(
+	          cow_file_header,
+	          data,
+	          48,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	result = libcerror_error_matches(
+	          error,
+	          LIBCERROR_ERROR_DOMAIN_RUNTIME,
+	          LIBCERROR_RUNTIME_ERROR_VALUE_OUT_OF_BOUNDS );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	libcerror_error_free(
+	 &error );
+
+#if defined( HAVE_BFOVERLAY_TEST_MEMORY )
+	/* Test libbfoverlay_cow_file_header_write_file_io_pool with memcpy failing
+	 */
+	bfoverlay_test_memcpy_attempts_before_fail = 0;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	if( bfoverlay_test_memcpy_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_memcpy_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_COPY_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libbfoverlay_cow_file_header_write_file_io_pool with memset failing
+	 */
+	bfoverlay_test_memset_attempts_before_fail = 0;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	if( bfoverlay_test_memset_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_SET_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+
+	/* Test libbfoverlay_cow_file_header_write_file_io_pool with memset failing after the file header was written
+	 */
+	bfoverlay_test_memset_attempts_before_fail = 1;
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	if( bfoverlay_test_memset_attempts_before_fail != -1 )
+	{
+		bfoverlay_test_memset_attempts_before_fail = -1;
+	}
+	else
+	{
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 -1 );
+
+		BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+		 "error",
+		 error );
+
+		result = libcerror_error_matches(
+		          error,
+		          LIBCERROR_ERROR_DOMAIN_MEMORY,
+		          LIBCERROR_MEMORY_ERROR_SET_FAILED );
+
+		BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+		 "result",
+		 result,
+		 1 );
+
+		libcerror_error_free(
+		 &error );
+	}
+#endif /* defined( HAVE_BFOVERLAY_TEST_MEMORY ) */
+
+	result = bfoverlay_test_close_file_io_pool(
+	          &file_io_pool,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Test error case where the allocation table data cannot be written
+	 */
+	result = bfoverlay_test_open_file_io_pool(
+	          &file_io_pool,
+	          data,
+	          48,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	result = libbfoverlay_cow_file_header_write_file_io_pool(
+	          cow_file_header,
+	          file_io_pool,
+	          0,
+	          0,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 -1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NOT_NULL(
+	 "error",
+	 error );
+
+	libcerror_error_free(
+	 &error );
+
+	/* The file header was written before the error, which restores the format version
+	 */
+	BFOVERLAY_TEST_ASSERT_EQUAL_UINT8(
+	 "data[ 15 ]",
+	 data[ 15 ],
+	 0x2c );
+
+	result = bfoverlay_test_close_file_io_pool(
+	          &file_io_pool,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 0 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	/* Clean up
+	 */
+	result = libbfoverlay_cow_file_header_free(
+	          &cow_file_header,
+	          &error );
+
+	BFOVERLAY_TEST_ASSERT_EQUAL_INT(
+	 "result",
+	 result,
+	 1 );
+
+	BFOVERLAY_TEST_ASSERT_IS_NULL(
+	 "error",
+	 error );
+
+	return( 1 );
+
+on_error:
+	if( error != NULL )
+	{
+		libcerror_error_free(
+		 &error );
+	}
+	if( file_io_pool != NULL )
+	{
+		libbfio_pool_free(
+		 &file_io_pool,
+		 NULL );
+	}
+	if( cow_file_header != NULL )
+	{
+		libbfoverlay_cow_file_header_free(
+		 &cow_file_header,
+		 NULL );
+	}
+	return( 0 );
+}
+
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 
 /* The main program
@@ -1234,6 +1682,10 @@ int main(
 	BFOVERLAY_TEST_RUN(
 	 "libbfoverlay_cow_file_header_write_file_io_pool",
 	 bfoverlay_test_cow_file_header_write_file_io_pool );
+
+	BFOVERLAY_TEST_RUN(
+	 "libbfoverlay_cow_file_header_data_size",
+	 bfoverlay_test_cow_file_header_data_size );
 
 #endif /* defined( __GNUC__ ) && !defined( LIBBFOVERLAY_DLL_IMPORT ) */
 

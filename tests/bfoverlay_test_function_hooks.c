@@ -22,12 +22,28 @@
 #include <common.h>
 #include <types.h>
 
+#if defined( HAVE_ERRNO_H )
+#include <errno.h>
+#endif
+
+#if defined( HAVE_PTHREAD_H )
+#include <pthread.h>
+#endif
+
 #if defined( HAVE_SIGNAL_H )
 #include <signal.h>
 #endif
 
 #if defined( HAVE_STDIO_H )
 #include <stdio.h>
+#endif
+
+#if defined( HAVE_SYS_STAT_H )
+#include <sys/stat.h>
+#endif
+
+#if defined( HAVE_CLOCK_GETTIME )
+#include <time.h>
 #endif
 
 #if defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ )
@@ -182,5 +198,287 @@ bfoverlay_test_sighandler_t signal(
 }
 
 #endif /* defined( HAVE_SIGNAL_H ) */
+
+static int (*bfoverlay_test_real_setvbuf)( FILE *, char *, int, size_t ) = NULL;
+int bfoverlay_test_setvbuf_attempts_before_fail                          = -1;
+
+/* Custom setvbuf for testing function error cases
+ * Note this function might fail if compiled with optimization
+ * Returns 0 on success or -1 on error
+ */
+int setvbuf(
+     FILE *stream,
+     char *buffer,
+     int mode,
+     size_t size )
+{
+	if( bfoverlay_test_real_setvbuf == NULL )
+	{
+		bfoverlay_test_real_setvbuf = dlsym(
+		                               RTLD_NEXT,
+		                               "setvbuf" );
+
+		if( bfoverlay_test_real_setvbuf == NULL )
+		{
+			return( -1 );
+		}
+	}
+	if( bfoverlay_test_setvbuf_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_setvbuf_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( bfoverlay_test_setvbuf_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_setvbuf_attempts_before_fail--;
+	}
+	return( bfoverlay_test_real_setvbuf(
+	         stream,
+	         buffer,
+	         mode,
+	         size ) );
+}
+
+#if defined( HAVE_CLOCK_GETTIME )
+
+static int (*bfoverlay_test_real_clock_gettime)( clockid_t, struct timespec * ) = NULL;
+int bfoverlay_test_clock_gettime_attempts_before_fail                           = -1;
+
+/* Custom clock_gettime for testing function error cases
+ * Note this function might fail if compiled with optimization
+ * Returns 0 on success or -1 on error
+ */
+int clock_gettime(
+     clockid_t clock_identifier,
+     struct timespec *time_structure )
+{
+	if( bfoverlay_test_real_clock_gettime == NULL )
+	{
+		bfoverlay_test_real_clock_gettime = dlsym(
+		                                     RTLD_NEXT,
+		                                     "clock_gettime" );
+
+		if( bfoverlay_test_real_clock_gettime == NULL )
+		{
+			return( -1 );
+		}
+	}
+	if( bfoverlay_test_clock_gettime_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_clock_gettime_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( bfoverlay_test_clock_gettime_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_clock_gettime_attempts_before_fail--;
+	}
+	return( bfoverlay_test_real_clock_gettime(
+	         clock_identifier,
+	         time_structure ) );
+}
+
+#endif /* defined( HAVE_CLOCK_GETTIME ) */
+
+#if defined( BFOVERLAY_TEST_STAT_HOOKS )
+
+static int (*bfoverlay_test_real_fstat)( int, struct stat * ) = NULL;
+int bfoverlay_test_fstat_attempts_before_fail                 = -1;
+
+/* Custom fstat for testing function error cases
+ * Note this function might fail if compiled with optimization
+ * Returns 0 on success or -1 on error
+ */
+int fstat(
+     int descriptor,
+     struct stat *file_statistics )
+{
+	if( bfoverlay_test_real_fstat == NULL )
+	{
+		bfoverlay_test_real_fstat = dlsym(
+		                             RTLD_NEXT,
+		                             "fstat" );
+
+		if( bfoverlay_test_real_fstat == NULL )
+		{
+			return( -1 );
+		}
+	}
+	if( bfoverlay_test_fstat_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_fstat_attempts_before_fail = -1;
+
+		return( -1 );
+	}
+	else if( bfoverlay_test_fstat_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_fstat_attempts_before_fail--;
+	}
+	return( bfoverlay_test_real_fstat(
+	         descriptor,
+	         file_statistics ) );
+}
+
+static int (*bfoverlay_test_real_stat)( const char *, struct stat * ) = NULL;
+int bfoverlay_test_stat_attempts_before_fail                          = -1;
+
+/* Custom stat for testing function error cases
+ * Note this function might fail if compiled with optimization
+ * Returns 0 on success or -1 on error
+ */
+int stat(
+     const char *filename,
+     struct stat *file_statistics )
+{
+	if( bfoverlay_test_real_stat == NULL )
+	{
+		bfoverlay_test_real_stat = dlsym(
+		                            RTLD_NEXT,
+		                            "stat" );
+
+		if( bfoverlay_test_real_stat == NULL )
+		{
+			return( -1 );
+		}
+	}
+	if( bfoverlay_test_stat_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_stat_attempts_before_fail = -1;
+
+		errno = EIO;
+
+		return( -1 );
+	}
+	else if( bfoverlay_test_stat_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_stat_attempts_before_fail--;
+	}
+	return( bfoverlay_test_real_stat(
+	         filename,
+	         file_statistics ) );
+}
+
+#endif /* defined( BFOVERLAY_TEST_STAT_HOOKS ) */
+
+#if defined( HAVE_PTHREAD_H )
+
+static int (*bfoverlay_test_real_pthread_mutex_destroy)( pthread_mutex_t * ) = NULL;
+int bfoverlay_test_pthread_mutex_destroy_attempts_before_fail                = -1;
+
+/* Custom pthread_mutex_destroy for testing function error cases
+ * The real function is called before the failure, hence the mutex is destroyed
+ * Note this function might fail if compiled with optimization
+ * Returns 0 if successful or an error value otherwise
+ */
+int pthread_mutex_destroy(
+     pthread_mutex_t *mutex )
+{
+	int result = 0;
+
+	if( bfoverlay_test_real_pthread_mutex_destroy == NULL )
+	{
+		bfoverlay_test_real_pthread_mutex_destroy = dlsym(
+		                                             RTLD_NEXT,
+		                                             "pthread_mutex_destroy" );
+
+		if( bfoverlay_test_real_pthread_mutex_destroy == NULL )
+		{
+			return( EBUSY );
+		}
+	}
+	result = bfoverlay_test_real_pthread_mutex_destroy(
+	          mutex );
+
+	if( bfoverlay_test_pthread_mutex_destroy_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_pthread_mutex_destroy_attempts_before_fail = -1;
+
+		return( EBUSY );
+	}
+	else if( bfoverlay_test_pthread_mutex_destroy_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_pthread_mutex_destroy_attempts_before_fail--;
+	}
+	return( result );
+}
+
+static int (*bfoverlay_test_real_pthread_mutex_lock)( pthread_mutex_t * ) = NULL;
+int bfoverlay_test_pthread_mutex_lock_attempts_before_fail                = -1;
+
+/* Custom pthread_mutex_lock for testing function error cases
+ * Note this function might fail if compiled with optimization
+ * Returns 0 if successful or an error value otherwise
+ */
+int pthread_mutex_lock(
+     pthread_mutex_t *mutex )
+{
+	if( bfoverlay_test_real_pthread_mutex_lock == NULL )
+	{
+		bfoverlay_test_real_pthread_mutex_lock = dlsym(
+		                                          RTLD_NEXT,
+		                                          "pthread_mutex_lock" );
+
+		if( bfoverlay_test_real_pthread_mutex_lock == NULL )
+		{
+			return( EBUSY );
+		}
+	}
+	if( bfoverlay_test_pthread_mutex_lock_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_pthread_mutex_lock_attempts_before_fail = -1;
+
+		return( EBUSY );
+	}
+	else if( bfoverlay_test_pthread_mutex_lock_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_pthread_mutex_lock_attempts_before_fail--;
+	}
+	return( bfoverlay_test_real_pthread_mutex_lock(
+	         mutex ) );
+}
+
+static int (*bfoverlay_test_real_pthread_mutex_unlock)( pthread_mutex_t * ) = NULL;
+int bfoverlay_test_pthread_mutex_unlock_attempts_before_fail                = -1;
+
+/* Custom pthread_mutex_unlock for testing function error cases
+ * The real function is called before the failure, hence the mutex is released
+ * Note this function might fail if compiled with optimization
+ * Returns 0 if successful or an error value otherwise
+ */
+int pthread_mutex_unlock(
+     pthread_mutex_t *mutex )
+{
+	int result = 0;
+
+	if( bfoverlay_test_real_pthread_mutex_unlock == NULL )
+	{
+		bfoverlay_test_real_pthread_mutex_unlock = dlsym(
+		                                            RTLD_NEXT,
+		                                            "pthread_mutex_unlock" );
+
+		if( bfoverlay_test_real_pthread_mutex_unlock == NULL )
+		{
+			return( EBUSY );
+		}
+	}
+	result = bfoverlay_test_real_pthread_mutex_unlock(
+	          mutex );
+
+	if( bfoverlay_test_pthread_mutex_unlock_attempts_before_fail == 0 )
+	{
+		bfoverlay_test_pthread_mutex_unlock_attempts_before_fail = -1;
+
+		return( EBUSY );
+	}
+	else if( bfoverlay_test_pthread_mutex_unlock_attempts_before_fail > 0 )
+	{
+		bfoverlay_test_pthread_mutex_unlock_attempts_before_fail--;
+	}
+	return( result );
+}
+
+#endif /* defined( HAVE_PTHREAD_H ) */
+
 #endif /* defined( HAVE_GNU_DL_DLSYM ) && defined( __GNUC__ ) */
 #endif /* defined( BFOVERLAY_TEST_FUNCTION_HOOKS ) */
